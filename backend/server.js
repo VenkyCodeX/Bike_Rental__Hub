@@ -1,10 +1,7 @@
 require('dotenv').config();
 const express  = require('express');
 const cors     = require('cors');
-const path     = require('path');
 const connectDB = require('./config/db');
-
-connectDB();
 
 const app = express();
 
@@ -13,15 +10,21 @@ app.use(cors({
   origin: [
     'http://localhost:5000',
     'http://localhost:3000',
-    'https://venkycodex.github.io',
-    'https://bikerentalhub-production.up.railway.app',
-    'https://bike-rental-hub-lovat.vercel.app',
     'https://bikerentalhub.co.in',
     'https://www.bikerentalhub.co.in'
   ],
   credentials: true
 }));
 app.use(express.json());
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ── API ROUTES ──
 app.use('/api/auth',     require('./routes/auth'));
@@ -46,4 +49,8 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Server running on port ${PORT}`));
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
+}
+
+module.exports = app;

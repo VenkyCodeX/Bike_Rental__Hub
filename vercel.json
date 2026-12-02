@@ -1,10 +1,43 @@
 {
-  "cleanUrls": false,
-  "trailingSlash": false,
-  "rewrites": [
-    { "source": "/bikes", "destination": "/bikes.html" },
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/mybookings", "destination": "/mybookings.html" }
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.js",
+      "transforms": [
+        {
+          "type": "request.path",
+          "op": "set",
+          "args": "/api/$1"
+        }
+      ]
+    },
+    { "src": "/bikes", "dest": "/bikes.html" },
+    { "src": "/admin", "dest": "/admin.html" },
+    { "src": "/terms", "dest": "/terms.html" },
+    { "src": "/mybookings", "dest": "/mybookings.html" },
+    { "src": "/(.*)", "dest": "/$1" }
   ]
 }

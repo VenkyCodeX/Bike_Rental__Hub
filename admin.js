@@ -1,6 +1,6 @@
 'use strict';
 
-const API = 'https://bikerentalhub-production.up.railway.app/api';
+const API = '/api';
 
 // ── HELPERS ──
 const $       = id => document.getElementById(id);

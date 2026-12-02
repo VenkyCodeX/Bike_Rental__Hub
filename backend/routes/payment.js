@@ -3,13 +3,30 @@ const Razorpay  = require('razorpay');
 const crypto    = require('crypto');
 const router    = express.Router();
 
-const razorpay = new Razorpay({
-  key_id:     process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET
-});
+let razorpay;
+
+const getRazorpay = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    const error = new Error('Razorpay credentials are not configured');
+    error.status = 503;
+    throw error;
+  }
+
+  if (!razorpay) {
+    razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET
+    });
+  }
+
+  return razorpay;
+};
 
 // GET /api/payment/key  — expose public key_id to frontend
 router.get('/key', (req, res) => {
+  if (!process.env.RAZORPAY_KEY_ID) {
+    return res.status(503).json({ message: 'Razorpay is not configured' });
+  }
   res.json({ key_id: process.env.RAZORPAY_KEY_ID });
 });
 
@@ -19,7 +36,7 @@ router.post('/order', async (req, res) => {
     const { amount } = req.body; // amount in rupees
     if (!amount || amount < 1) return res.status(400).json({ message: 'Invalid amount' });
 
-    const order = await razorpay.orders.create({
+    const order = await getRazorpay().orders.create({
       amount:   Math.round(amount * 100), // paise
       currency: 'INR',
       receipt:  'brh_' + Date.now()
@@ -27,7 +44,7 @@ router.post('/order', async (req, res) => {
 
     res.json({ orderId: order.id, amount: order.amount, currency: order.currency });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(err.status || 500).json({ message: err.message });
   }
 });
 

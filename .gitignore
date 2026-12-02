@@ -1,4 +1,5 @@
 node_modules/
+.vercel/
 backend/.env
 assets/uploads/*
 !assets/uploads/.gitkeep

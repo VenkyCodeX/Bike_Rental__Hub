@@ -1,6 +1,6 @@
 'use strict';
 
-const API = 'https://bikerentalhub-production.up.railway.app/api';
+const API = '/api';
 
 // Read URL params from home page search
 const _params  = new URLSearchParams(window.location.search);
